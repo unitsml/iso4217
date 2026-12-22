@@ -16,10 +16,21 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ruby: "3.4"
+            experimental: false
+          - ruby: "4.0"
+            experimental: false
+          - ruby: "4.1"
+            experimental: true
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: ${{ matrix.ruby }}
       - name: Regenerate + validate (determinism and invariants)
         run: ruby scripts/convert.rb && ruby scripts/validate.rb
